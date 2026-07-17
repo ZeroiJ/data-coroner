@@ -1,0 +1,151 @@
+# Project configuration for Pipeline Postmortem
+# A production-ready forensic autopsy tool for dead data pipelines
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pipeline-postmortem"
+version = "0.1.0"
+description = "Automated forensic autopsy tool for dead data pipelines"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [
+    {name = "Pipeline Postmortem Team", email = "team@pipeline-postmortem.local"}
+]
+keywords = ["data pipeline", "forensic analysis", "autopsy", "drift detection", "data quality"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: DevOps Engineers",
+    "Intended Audience :: Data Engineers",
+    "Topic :: System :: Monitoring",
+    "Topic :: Database :: Front-Ends",
+    "Topic :: Scientific/Engineering :: Data Analysis",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.scripts]
+pipeline-postmortem = "pipeline_postmortem.main:main"
+ppm = "pipeline_postmortem.main:main"
+main = "pipeline_postmortem.main:main"
+
+[project.urls]
+Homepage = "https://github.com/pipeline-postmortem/pipeline-postmortem"
+Documentation = "https://docs.pipeline-postmortem.local"
+Repository = "https://github.com/pipeline-postmortem/pipeline-postmortem.git"
+Issues = "https://github.com/pipeline-postmortem/pipeline-postmortem/issues"
+
+[tool.hatch.metadata]
+# Generate with: hatch version
+
+[tool.hatch.build.targets.wheel]
+packages = ["pipeline_postmortem"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+    "/pipeline_postmortem/",
+]
+
+[tool.hatch.envs.default]
+dependencies = [
+    "python>=3.12",
+    "duckdb>=1.0.0",
+    "fastapi>=0.104.1",
+    "uvicorn[standard]>=0.24.0",
+    "jinja2>=3.1.1",
+    "pandas>=2.1.5",
+    "numpy>=1.26.0",
+    "pyarrow>=15.0.0",
+    "scipy>=1.11.4",
+    "watchdog>=4.0.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.5.0",
+    "uvloop>=0.19.0",
+    "python-multipart>=0.0.19",
+    "python-jose>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+]
+
+[tool.hatch.envs.default.scripts]
+dev = "uvicorn pipeline_postmortem.web.server:app --reload --host 0.0.0.0 --port 8765"
+web = "uvicorn pipeline_postmortem.web.server:app --host 0.0.0.0 --port 8765"
+seed = "python pipeline_postmortem.main.py seed"
+demo = "python pipeline_postmortem.demo.pipeline_simulator.py run"
+watch = "python pipeline_postmortem.main.py daemon"
+autopsy = "python pipeline_postmortem.main.py autopsy"
+test = "pytest"
+test-v = "pytest -v --tb=short"
+test-cov = "pytest --cov=pipeline_postmortem --cov-report=term-missing"
+lint = "ruff check pipeline_postmortem/
+format = "ruff format pipeline_postmortem/
+type-check = "mypy pipeline_postmortem/"
+
+[tool.hatch.envs.dev]
+dependencies = [
+    "pytest>=7.4.3",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.21.1",
+    "ruff>=0.1.9",
+    "mypy>=1.7.1",
+    "black>=23.12.0",
+    "isort>=5.13.2",
+    "faker>=19.6.0",
+]
+
+[tool.hatch.envs.dev.scripts]
+all = "hatch run default:dev"
+test-all = "pytest -v --cov=pipeline_postmortem --cov-report=term-missing"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+ignore = ["E501", "F401", "W503", "F811"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+skip-magic-trailing-comma = false
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
+disallow_untyped_decorators = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = false
+ignore_missing_imports = true
+strict_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["pipeline_postmortem/tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+
+[tool.coverage.run]
+source = ["pipeline_postmortem"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == \"__main__\":",
+    "if TYPE_CHECKING:",
+]
